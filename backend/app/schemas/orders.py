@@ -26,6 +26,7 @@ class OrderOut(BaseModel):
     order_type: OrderType
     quantity: float
     price: float | None
+    trigger_price: float | None = None
     status: str
     created_at: datetime
 

@@ -17,7 +17,12 @@ router = APIRouter(prefix="/cabinet", tags=["cabinet"])
 @router.get("/balance", response_model=BalanceResponse)
 async def balance(db: Session = Depends(get_db)) -> BalanceResponse:
     _ = db
-    provider = TinkoffTradingProvider(settings.trading_mode, settings.tinkoff_api_token)
+    provider = TinkoffTradingProvider(
+        settings.trading_mode,
+        settings.tinkoff_api_token,
+        settings.tinkoff_broker_account_id,
+        settings.allow_margin_trading,
+    )
     data = await provider.get_balance()
     return BalanceResponse(**data)
 

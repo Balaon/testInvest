@@ -26,5 +26,8 @@ class TradeOrder(Base):
     price: Mapped[float | None] = mapped_column(Float, nullable=True)
     status: Mapped[str] = mapped_column(String(24), default="created")
     external_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    parent_order_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    oco_group: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    trigger_price: Mapped[float | None] = mapped_column(Float, nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

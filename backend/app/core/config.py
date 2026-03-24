@@ -11,6 +11,8 @@ class Settings(BaseSettings):
 
     trading_mode: str = "sandbox"
     tinkoff_api_token: str = ""
+    tinkoff_broker_account_id: str = ""
+    allow_margin_trading: bool = False
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 

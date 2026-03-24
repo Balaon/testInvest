@@ -22,14 +22,15 @@
   - История ордеров
   - Экспорт истории в CSV
 - Ордера:
-  - `market`, `limit`, `stop`, `take-profit`, `trailing`, `oco` (внутренний orchestration)
+  - `market`, `limit`
+  - `stop`, `take-profit`, `trailing`, `oco` через внутренний backend-orchestrator (фоновый мониторинг и trigger в market-исполнение)
 - Trading UI:
   - Полноэкранный candlestick-chart (lightweight-charts)
   - Order book
   - Risk calculator
   - Горячие клавиши
 - Аналитика:
-  - График свечей
+  - График свечей (реальные candles из OpenAPI)
   - ML-панель прогноза направления (`up/down`) каждые 5 секунд + вероятность
 
 ## Архитектура
@@ -102,7 +103,13 @@ cp .env.example .env
 docker compose up --build
 ```
 
-4. Открыть:
+4. Применить миграции backend:
+
+```bash
+docker compose exec backend alembic upgrade head
+```
+
+5. Открыть:
 
 - Frontend: `http://localhost:5173`
 - Backend OpenAPI: `http://localhost:8000/docs`
@@ -110,7 +117,7 @@ docker compose up --build
 
 ## Режимы торговли
 
-- `sandbox` — безопасный тестовый режим
+- `sandbox` — безопасный тестовый режим (**по умолчанию**)
 - `live` — боевой режим
 
 Режим хранится на backend и прокидывается в trading provider.
@@ -120,6 +127,15 @@ docker compose up --build
 - API-токен не хранится в frontend localStorage
 - Backend хранит токен в памяти с возможностью замены на Vault/Secrets Manager
 - CORS ограничивается через env
+- В `live` по умолчанию отключены заемные средства/маржа (`ALLOW_MARGIN_TRADING=false`)
+- Перед отправкой `buy/sell` заявок backend проверяет доступный кэш и текущую позицию (без шорта при выключенной марже)
+
+## Оркестрация сложных ордеров
+
+- `stop`, `take-profit`, `trailing`, `oco` сохраняются как `pending_trigger`
+- Фоновый воркер backend проверяет рыночную цену раз в ~2 сек
+- При выполнении условия автоматически отправляется `market` ордер в провайдер Т-Банка
+- Для `oco` после срабатывания одного условия второй сценарий отменяется автоматически
 
 ## ML-модуль (заменяемый)
 
@@ -135,7 +151,6 @@ docker compose up --build
 
 ## Что дальше
 
-- Подключить реальный Tinkoff Invest client в `backend/app/trading/tinkoff_provider.py`
-- Добавить Alembic миграции и полноценную auth-схему
+- Добавить полноценную auth-схему
 - Расширить стратегии риск-менеджмента и алерты (Telegram/aiogram)
 

@@ -7,3 +7,4 @@ httpx==0.28.1
 python-multipart==0.0.20
 pandas==2.3.0
 tinkoff-invest-openapi-client==0.4.0
+alembic==1.16.4
