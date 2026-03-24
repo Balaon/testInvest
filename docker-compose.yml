@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: trading
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  ml_service:
+    build:
+      context: ./ml_service
+    ports:
+      - "8010:8010"
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      ML_SERVICE_URL: ${ML_SERVICE_URL}
+      TINKOFF_API_TOKEN: ${TINKOFF_API_TOKEN}
+      TRADING_MODE: ${TRADING_MODE}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+    depends_on:
+      - db
+      - ml_service
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      VITE_API_URL: ${VITE_API_URL}
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+volumes:
+  pg_data:
